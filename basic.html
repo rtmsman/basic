@@ -21,14 +21,29 @@
                 position: absolute;
                 width: 100%;
                 height: 100%;
+                pointer-events: none;
             }
 
-            .button {
+            #canvas {
+                position: absolute;
+                left: 31.4%;
+                top: 23%;
+                width: 36.25%;
+                height: 13.4%;
+                background-color: #abb0ab;
+            }
+
+            button {
+                all: unset;
                 position: absolute;
                 cursor: pointer;
             }
 
-            .button:active {
+            button:focus-visible {
+                outline: auto;
+            }
+
+            button:active {
                 cursor: grabbing;
             }
 
@@ -39,14 +54,14 @@
                 height: 5%;
             }
 
-            #MM {
+            #MS {
                 left: 37.7%;
                 top: 44.5%;
                 width: 6.8%;
                 height: 5%;
             }
 
-            #MP {
+            #MA {
                 left: 46.1%;
                 top: 44.5%;
                 width: 6.8%;
@@ -118,7 +133,7 @@
 
             #MUL {
                 left: 61.3%;
-                top: 65.9%;
+                top: 58.6%;
                 width: 8.2%;
                 height: 5.3%;
             }
@@ -146,7 +161,7 @@
 
             #SUB {
                 left: 61.3%;
-                top: 58.6%;
+                top: 65.9%;
                 width: 8.2%;
                 height: 5.3%;
             }
@@ -203,58 +218,286 @@
     </head>
     <body>
         <div id="wrapper">
-            <img id="calc" src="./calcisshortforcalculator.jpg" alt="SHARP ELSI MATE EL-243S" tabindex="0">
-            <div class="area"></div>
-            <div id="RCM" class="button"></div>
-            <div id="MM" class="button"></div>
-            <div id="MP" class="button"></div>
-            <div id="CE" class="button"></div>
-            <div id="C" class="button"></div>
-            <div id="NEG" class="button"></div>
-            <div id="PER" class="button"></div>
-            <div id="SQR" class="button"></div>
-            <div id="DIV" class="button"></div>
-            <div id="N7" class="button"></div>
-            <div id="N8" class="button"></div>
-            <div id="N9" class="button"></div>
-            <div id="MUL" class="button"></div>
-            <div id="N4" class="button"></div>
-            <div id="N5" class="button"></div>
-            <div id="N6" class="button"></div>
-            <div id="SUB" class="button"></div>
-            <div id="N1" class="button"></div>
-            <div id="N2" class="button"></div>
-            <div id="N3" class="button"></div>
-            <div id="ADD" class="button"></div>
-            <div id="N0" class="button"></div>
-            <div id="DOT" class="button"></div>
-            <div id="EQL" class="button"></div>
-        </div>
+            <img id="calc" src="./calcisshortforcalculator.jpg" alt="SHARP ELSI MATE EL-243S">
+            <canvas id="canvas" width="580" height="215"></canvas>
+            <button id="RCM" type="button"></button>
+            <button id="MS" type="button"></button>
+            <button id="MA" type="button"></button>
+            <button id="CE" type="button"></button>
+            <button id="C" type="button"></button>
+            <button id="NEG" type="button"></button>
+            <button id="PER" type="button"></button>
+            <button id="SQR" type="button"></button>
+            <button id="DIV" type="button"></button>
+            <button id="N7" type="button"></button>
+            <button id="N8" type="button"></button>
+            <button id="N9" type="button"></button>
+            <button id="MUL" type="button"></button>
+            <button id="N4" type="button"></button>
+            <button id="N5" type="button"></button>
+            <button id="N6" type="button"></button>
+            <button id="SUB" type="button"></button>
+            <button id="N1" type="button"></button>
+            <button id="N2" type="button"></button>
+            <button id="N3" type="button"></button>
+            <button id="ADD" type="button"></button>
+            <button id="N0" type="button"></button>
+            <button id="DOT" type="button"></button>
+            <button id="EQL" type="button"></button>
+        </button>
         <script>
-            const clickAudio = [];
+            const clickAudio = Array(9).fill().map((q,i) => Array(5).fill().map(() => new Audio(`./${i+1}.mp3`)));
 
             function playClick() {
-                const free = clickAudio.filter(audio => audio.paused || audio.ended);
+                const random = Math.floor(Math.random()*9);
+                const players = clickAudio[random];
+                const free = players.filter(audio => audio.paused || audio.ended);
 
                 if(free.length) {
-                    free[0].src = `./${Math.floor(Math.random()*9)+1}.mp3`;
                     free[0].currentTime = 0;
                     free[0].play();
                     return;
                 }
 
-                clickAudio.unshift(new Audio);
+                const a = new Audio;
+                players.unshift(a);
 
-                clickAudio[0].src = `./${Math.floor(Math.random()*9)+1}trim.mp3`;
-                clickAudio[0].currentTime = 0;
-                clickAudio[0].play();
+                players[0].src = `./${random+1}.mp3`;
+                players[0].currentTime = 0;
+                players[0].play();
             }
 
-            const buttons = [...document.getElementsByClassName('button')];
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
 
-            buttons.forEach(button => {
-                button.addEventListener('click', playClick);
+            function renderState(digits, dot, memory, negative, error) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if(memory) {
+                    ctx.beginPath();
+                    ctx.moveTo(535, 78)
+                    ctx.lineTo(535, 37);
+                    ctx.lineTo(540, 37);
+                    ctx.lineTo(548, 54);
+                    ctx.lineTo(549, 54);
+                    ctx.lineTo(557, 37);
+                    ctx.lineTo(562, 37);
+                    ctx.lineTo(562, 78);
+                    ctx.lineTo(557, 78);
+                    ctx.lineTo(557, 57);
+                    ctx.lineTo(554, 57);
+                    ctx.lineTo(549, 65);
+                    ctx.lineTo(548, 65);
+                    ctx.lineTo(543, 57);
+                    ctx.lineTo(540, 57);
+                    ctx.lineTo(540, 78);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                if(negative) {
+                    ctx.fillRect(535, 102, 27, 8);
+                }
+
+                if(error) {
+                    ctx.beginPath();
+                    ctx.moveTo(562,134);
+                    ctx.lineTo(535,134);
+                    ctx.lineTo(535,174);
+                    ctx.lineTo(562,174);
+                    ctx.lineTo(562,167);
+                    ctx.lineTo(540,167);
+                    ctx.lineTo(540,158);
+                    ctx.lineTo(549,158);
+                    ctx.lineTo(549,150);
+                    ctx.lineTo(540,150);
+                    ctx.lineTo(540,141);
+                    ctx.lineTo(562,141);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                let offset = 0;
+                for(const digit of digits) {
+                    if(digit[5]) {
+
+                    }
+
+                    offset += 63;
+                }
+            }
+
+            let off = true;
+            let dot = false;
+            let mantissa1 = [0, 0, 0, 0, 0, 0, 0, 0];
+            let exponent1 = 0;
+            let sign1 = false;
+            let mantissa2 = [0, 0, 0, 0, 0, 0, 0, 0];
+            let exponent2 = 0;
+            let sign2 = false;
+            let mantissaM = [0, 0, 0, 0, 0, 0, 0, 0];
+            let exponentM = 0;
+            let signM = false;
+
+            document.getElementById('RCM').addEventListener('click', () => {
+                playClick();
+                if(off) return;
             });
+
+            document.getElementById('MS').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('MA').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+
+                renderState([
+                    [0, 0, 0, 0, 0, 1, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 1, 0, 0],
+                    [0, 0, 0, 0, 0, 1, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                ], false, true, false, false);
+            });
+
+            document.getElementById('CE').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('C').addEventListener('click', () => {
+                playClick();
+                off = false;
+            });
+
+            document.getElementById('NEG').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+
+                renderState([
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 1, 0, 0],
+                ], -1, false, false, true, false);
+            });
+
+            document.getElementById('PER').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+
+                renderState([
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0, 0, 0, 0],
+                ], -1, false, true, true, false);
+            });
+
+            document.getElementById('SQR').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('DIV').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N7').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N8').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N9').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('MUL').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N4').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N5').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N6').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('SUB').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N1').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N2').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N3').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('ADD').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('N0').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('DOT').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            document.getElementById('EQL').addEventListener('click', () => {
+                playClick();
+                if(off) return;
+            });
+
+            let d;
+
+            function diddleTouchCtx() {
+                const desmos = prompt('Desmos List:');
+                d = desmos.replace(/\\left|\\right|\[|\]/g, '');
+            }
         </script>
     </body>
 </html>
