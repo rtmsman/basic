@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SHARP ELSI MATE EL-243S Emulator</title>
+        <style>
+            body {
+                display: grid;
+                place-items: center;
+                height: 100vh;
+                margin: 0;
+                padding: 0;
+            }
+
+            #wrapper {
+                position: fixed;
+                width: 100vmin;
+                height: 100vmin;
+            }
+
+            img {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+            }
+
+            .button {
+                position: absolute;
+                cursor: pointer;
+            }
+
+            .button:active {
+                cursor: grabbing;
+            }
+
+            #RCM {
+                left: 29.2%;
+                top: 44.5%;
+                width: 6.8%;
+                height: 5%;
+            }
+
+            #MM {
+                left: 37.7%;
+                top: 44.5%;
+                width: 6.8%;
+                height: 5%;
+            }
+
+            #MP {
+                left: 46.1%;
+                top: 44.5%;
+                width: 6.8%;
+                height: 5%;
+            }
+
+            #CE {
+                left: 54.6%;
+                top: 44.5%;
+                width: 6.8%;
+                height: 5%;
+            }
+
+            #C {
+                left: 63%;
+                top: 44.5%;
+                width: 6.8%;
+                height: 5%;
+            }
+
+            #NEG {
+                left: 29.5%;
+                top: 51.3%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #PER {
+                left: 40.1%;
+                top: 51.3%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #SQR {
+                left: 50.7%;
+                top: 51.3%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #DIV {
+                left: 61.3%;
+                top: 51.3%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N7 {
+                left: 29.5%;
+                top: 58.6%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N8 {
+                left: 40.1%;
+                top: 58.6%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N9 {
+                left: 50.7%;
+                top: 58.6%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #MUL {
+                left: 61.3%;
+                top: 65.9%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N4 {
+                left: 29.5%;
+                top: 65.9%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N5 {
+                left: 40.1%;
+                top: 65.9%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N6 {
+                left: 50.7%;
+                top: 65.9%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #SUB {
+                left: 61.3%;
+                top: 58.6%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N1 {
+                left: 29.5%;
+                top: 73.2%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N2 {
+                left: 40.1%;
+                top: 73.2%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #N3 {
+                left: 50.7%;
+                top: 73.2%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #ADD {
+                left: 61.3%;
+                top: 73.2%;
+                width: 8.2%;
+                height: 12.6%;
+            }
+
+            #N0 {
+                left: 29.5%;
+                top: 80.5%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #DOT {
+                left: 40.1%;
+                top: 80.5%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+
+            #EQL {
+                left: 50.7%;
+                top: 80.5%;
+                width: 8.2%;
+                height: 5.3%;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="wrapper">
+            <img id="calc" src="./calcisshortforcalculator.jpg" alt="SHARP ELSI MATE EL-243S" tabindex="0">
+            <div class="area"></div>
+            <div id="RCM" class="button"></div>
+            <div id="MM" class="button"></div>
+            <div id="MP" class="button"></div>
+            <div id="CE" class="button"></div>
+            <div id="C" class="button"></div>
+            <div id="NEG" class="button"></div>
+            <div id="PER" class="button"></div>
+            <div id="SQR" class="button"></div>
+            <div id="DIV" class="button"></div>
+            <div id="N7" class="button"></div>
+            <div id="N8" class="button"></div>
+            <div id="N9" class="button"></div>
+            <div id="MUL" class="button"></div>
+            <div id="N4" class="button"></div>
+            <div id="N5" class="button"></div>
+            <div id="N6" class="button"></div>
+            <div id="SUB" class="button"></div>
+            <div id="N1" class="button"></div>
+            <div id="N2" class="button"></div>
+            <div id="N3" class="button"></div>
+            <div id="ADD" class="button"></div>
+            <div id="N0" class="button"></div>
+            <div id="DOT" class="button"></div>
+            <div id="EQL" class="button"></div>
+        </div>
+        <script>
+            const clickAudio = [];
+
+            function playClick() {
+                const free = clickAudio.filter(audio => audio.paused || audio.ended);
+
+                if(free.length) {
+                    free[0].src = `./${Math.floor(Math.random()*9)+1}.mp3`;
+                    free[0].currentTime = 0;
+                    free[0].play();
+                    return;
+                }
+
+                clickAudio.unshift(new Audio);
+
+                clickAudio[0].src = `./${Math.floor(Math.random()*9)+1}trim.mp3`;
+                clickAudio[0].currentTime = 0;
+                clickAudio[0].play();
+            }
+
+            const buttons = [...document.getElementsByClassName('button')];
+
+            buttons.forEach(button => {
+                button.addEventListener('click', playClick);
+            });
+        </script>
+    </body>
+</html>
