@@ -478,7 +478,27 @@
             }
 
             function BCD2Number(mantissa, exponent, sign) {
+                let pos = 10**(-exponent);
+                let total = 0;
 
+                for(const digit of mantissa) {
+                    total += pos*digit;
+                    pos *= 10;
+                }
+
+                total = sign ? -total : total;
+
+                return total;
+            }
+
+            function Number2BCD(number) {
+                const BCD = number.toPrecision(8);
+
+                return {
+                    mantissa: [...BCD.replace(/\-|\./g, '')].map(q => +q).toReversed(),
+                    exponent: BCD.split('.')[1].length,
+                    sign: BCD[0] === '-'
+                };
             }
 
             document.getElementById('RCM').addEventListener('click', () => {
@@ -523,6 +543,17 @@
             document.getElementById('SQR').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                const substitution = Number2BCD(Math.sqrt(BCD2Number(mantissa1, exponent1, sign1)));
+
+                mantissa1 = substitution.mantissa;
+                exponent1 = substitution.exponent;
+                sign1 = substitution.sign1;
+
+                if(exponent1 > 0) {
+                    dot = true;
+                }
+
+                renderRuntime();
             });
 
             document.getElementById('DIV').addEventListener('click', () => {
