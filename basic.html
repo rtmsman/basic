@@ -270,7 +270,7 @@
             const canvas = document.getElementById('canvas');
             const ctx = canvas.getContext('2d');
 
-            function renderState(digits, dot, memory, negative, error) {
+            function renderState(digits, memory, negative, error) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 if(memory) {
@@ -319,8 +319,95 @@
 
                 let offset = 0;
                 for(const digit of digits) {
-                    if(digit[5]) {
+                    if(digit[0]) {
+                        ctx.beginPath();
+                        ctx.moveTo(50+offset,39);
+                        ctx.lineTo(35+offset,32);
+                        ctx.lineTo(43+offset,23);
+                        ctx.lineTo(77+offset,23);
+                        ctx.lineTo(81+offset,30);
+                        ctx.lineTo(68+offset,40);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
 
+                    if(digit[1]) {
+                        ctx.beginPath();
+                        ctx.moveTo(34+offset,109);
+                        ctx.lineTo(44+offset,99);
+                        ctx.lineTo(50+offset,39);
+                        ctx.lineTo(35+offset,32);
+                        ctx.lineTo(27+offset,103);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[2]) {
+                        ctx.beginPath();
+                        ctx.moveTo(70+offset,106);
+                        ctx.lineTo(62+offset,99);
+                        ctx.lineTo(68+offset,40);
+                        ctx.lineTo(81+offset,30);
+                        ctx.lineTo(84+offset,35);
+                        ctx.lineTo(76+offset,102);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[3]) {
+                        ctx.beginPath();
+                        ctx.moveTo(62+offset,99);
+                        ctx.lineTo(44+offset,99);
+                        ctx.lineTo(34+offset,109);
+                        ctx.lineTo(42+offset,116);
+                        ctx.lineTo(60+offset,116);
+                        ctx.lineTo(69+offset,109);
+                        ctx.lineTo(70+offset,106);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[4]) {
+                        ctx.beginPath();
+                        ctx.moveTo(34+offset,109);
+                        ctx.lineTo(42+offset,116);
+                        ctx.lineTo(36+offset,180);
+                        ctx.lineTo(20+offset,182);
+                        ctx.lineTo(27+offset,114);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[5]) {
+                        ctx.beginPath();
+                        ctx.moveTo(58+offset,198);
+                        ctx.lineTo(54+offset,186);
+                        ctx.lineTo(60+offset,116);
+                        ctx.lineTo(69+offset,109);
+                        ctx.lineTo(76+offset,114);
+                        ctx.lineTo(68+offset,193);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[6]) {
+                        ctx.beginPath();
+                        ctx.lineTo(54+offset,186);
+                        ctx.lineTo(40+offset,186);
+                        ctx.lineTo(36+offset,180);
+                        ctx.lineTo(20+offset,182);
+                        ctx.lineTo(22+offset,194);
+                        ctx.lineTo(30+offset,198);
+                        ctx.lineTo(58+offset,198);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    if(digit[7]) {
+                        ctx.beginPath();
+                        ctx.arc(76+offset, 199, 8, 0, 2*Math.PI);
+                        ctx.closePath();
+                        ctx.fill();
                     }
 
                     offset += 63;
@@ -328,6 +415,7 @@
             }
 
             let off = true;
+            let error = false;
             let dot = false;
             let mantissa1 = [0, 0, 0, 0, 0, 0, 0, 0];
             let exponent1 = 0;
@@ -335,9 +423,63 @@
             let mantissa2 = [0, 0, 0, 0, 0, 0, 0, 0];
             let exponent2 = 0;
             let sign2 = false;
+            let focus = false;
+            let operator = 0;
             let mantissaM = [0, 0, 0, 0, 0, 0, 0, 0];
             let exponentM = 0;
             let signM = false;
+
+            function renderRuntime() {
+                const segmentsMap = [
+                    [1, 1, 1, 0, 1, 1, 1],
+                    [0, 0, 1, 0, 0, 1, 0],
+                    [1, 0, 1, 1, 1, 0, 1],
+                    [1, 0, 1, 1, 0, 1, 1],
+                    [0, 1, 1, 1, 0, 1, 0],
+                    [1, 1, 0, 1, 0, 1, 1],
+                    [1, 1, 0, 1, 1, 1, 1],
+                    [1, 1, 1, 0, 0, 1, 0],
+                    [1, 1, 1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 0, 1, 1]
+                ];
+
+                let trimming = true;
+                const digits = mantissa1.toReversed().map((q,i) => {
+                    if(q !== 0) trimming = false;
+                    if(q === 0 && trimming && exponent1 < 7-i) return [0, 0, 0, 0, 0, 0, 0, dot && exponent1 === 7-i];
+
+                    return segmentsMap[q].concat(dot && exponent1 === 7-i);
+                });
+                const memory = !mantissaM.every(digit => digit === 0);
+
+                renderState(digits, memory, sign1, error);
+            }
+
+            function clearExpression() {
+                mantissa1 = [0, 0, 0, 0, 0, 0, 0, 0];
+                exponent1 = 0;
+                sign1 = false;
+                mantissa2 = [0, 0, 0, 0, 0, 0, 0, 0];
+                exponent2 = 0;
+                sign2 = false;
+                dot = false;
+
+                renderRuntime();
+            }
+
+            function inputDigit(digit) {
+                if(mantissa1.at(-1) !== 0 || exponent1 === 7) return;
+
+                mantissa1.pop();
+                mantissa1.unshift(digit);
+                if(dot) exponent1++;
+
+                renderRuntime();
+            }
+
+            function BCD2Number(mantissa, exponent, sign) {
+
+            }
 
             document.getElementById('RCM').addEventListener('click', () => {
                 playClick();
@@ -352,59 +494,30 @@
             document.getElementById('MA').addEventListener('click', () => {
                 playClick();
                 if(off) return;
-
-                renderState([
-                    [0, 0, 0, 0, 0, 1, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 1, 0, 0],
-                    [0, 0, 0, 0, 0, 1, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                ], false, true, false, false);
             });
 
             document.getElementById('CE').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                clearExpression();
             });
 
             document.getElementById('C').addEventListener('click', () => {
                 playClick();
                 off = false;
+                clearExpression();
             });
 
             document.getElementById('NEG').addEventListener('click', () => {
                 playClick();
                 if(off) return;
-
-                renderState([
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 1, 0, 0],
-                ], -1, false, false, true, false);
+                sign1 = !sign1;
+                renderRuntime();
             });
 
             document.getElementById('PER').addEventListener('click', () => {
                 playClick();
                 if(off) return;
-
-                renderState([
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0],
-                ], -1, false, true, true, false);
             });
 
             document.getElementById('SQR').addEventListener('click', () => {
@@ -420,16 +533,19 @@
             document.getElementById('N7').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(7);
             });
 
             document.getElementById('N8').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(8);
             });
 
             document.getElementById('N9').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(9);
             });
 
             document.getElementById('MUL').addEventListener('click', () => {
@@ -440,16 +556,19 @@
             document.getElementById('N4').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(4);
             });
 
             document.getElementById('N5').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(5);
             });
 
             document.getElementById('N6').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(6);
             });
 
             document.getElementById('SUB').addEventListener('click', () => {
@@ -460,16 +579,19 @@
             document.getElementById('N1').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(1);
             });
 
             document.getElementById('N2').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(2);
             });
 
             document.getElementById('N3').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(3);
             });
 
             document.getElementById('ADD').addEventListener('click', () => {
@@ -480,11 +602,14 @@
             document.getElementById('N0').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                inputDigit(0);
             });
 
             document.getElementById('DOT').addEventListener('click', () => {
                 playClick();
                 if(off) return;
+                dot = true;
+                renderRuntime();
             });
 
             document.getElementById('EQL').addEventListener('click', () => {
@@ -496,7 +621,14 @@
 
             function diddleTouchCtx() {
                 const desmos = prompt('Desmos List:');
-                d = desmos.replace(/\\left|\\right|\[|\]/g, '');
+                d = desmos.replace(/\\left|\\right|\[|\]/g, '')
+                    .split('),(')
+                    .map(q => q.replace(/\(|\)/g,'')
+                            .split(','))
+                    .map(q => [
+                        Math.round((+q[0]-0.314)*1600),
+                        Math.round(-(+q[1]+0.23)*1600)
+                    ]).map(q => `\t\t\t\t\tctx.lineTo(${q[0]}+offset,${q[1]})`).join(';\n');
             }
         </script>
     </body>
